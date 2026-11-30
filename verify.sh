@@ -22,7 +22,7 @@ check "reports timeout is not absurd (under 30s)"            bash -c "t=\$(awk '
 
 echo "== Your write-up =="
 check "tickets.md has a section for all four tickets"        bash -c "[ \$(grep -ciE '^#+ .*(shop|blog|reports|admin)' tickets.md) -ge 4 ]"
-check "tickets.md is more than a template (>= 120 words)"     bash -c "[ \$(wc -w < tickets.md) -ge 120 ]"
+check "tickets.md is filled in, not just the template (>= 200 words)"     bash -c "[ \$(wc -w < tickets.md) -ge 200 ]"
 
 echo
 if [ "$failn" -eq 0 ]; then echo "ALL CHECKS PASSED ($pass/$pass)"; else echo "$failn check(s) failed, $pass passed"; fi
