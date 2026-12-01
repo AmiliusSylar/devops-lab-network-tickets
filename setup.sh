@@ -5,6 +5,10 @@ set -euo pipefail
 cd "$(dirname "$0")"
 command -v python3 >/dev/null || { apt-get update -qq && apt-get install -y -qq python3 >/dev/null; }
 ./teardown.sh >/dev/null 2>&1 || true
+if ss -ltn 2>/dev/null | grep -qE '[:.]8080[[:space:]]'; then
+  echo "Port 8080 is already in use, probably by another lab (often ufw-the-outsider). Run sudo ./teardown.sh in that lab's folder, then run this setup again." >&2
+  exit 1
+fi
 mkdir -p /tmp/clippy-lab /etc/clippy-lab; : > /tmp/clippy-lab/gateway.log
 cp services/gateway.py /tmp/clippy-lab/gateway.py; sha256sum services/gateway.py | cut -d' ' -f1 > /tmp/clippy-lab/gateway.sha
 
