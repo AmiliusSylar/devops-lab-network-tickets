@@ -1,8 +1,14 @@
 # LAB | Networking: Four Tickets Before Lunch
 
+**In short:** four small web services on your machine are broken, each for a different network reason. You find each cause with the right tool, fix it, and write down what you found.
+
+| You start with | You finish with |
+|----------------|-----------------|
+| four support tickets that all say "it's down" | four working services, a green `verify.sh`, and a `tickets.md` that explains each fix |
+
 ## The situation
 
-Exam week at the university. The campus cafe sells coffee to two thousand students who have not slept, and every order and receipt goes through Clippy links. At 09:40 the support channel looks like this:
+It is exam week, and the campus cafe runs on Clippy links. At 09:40, four people report problems in the support chat:
 
 ```text
 #support                                                      Tue 09:40
@@ -10,10 +16,9 @@ dara (library desk)   shop link is dead. students are queueing for nothing
 ben (cafe manager)    the blog page says "bad gateway". is that bad?
 lucia (finance)       reports takes forever and then dies. I need it for 11:00
 tomas (it helpdesk)   admin panel unreachable. devs say "works on my machine"
-cto                   four people, four messages, one word: DOWN. who has this?
 ```
 
-*You do.* "Down" means four different things here. One name does not resolve. One route points at the wrong port. One service is too slow for its proxy. One is listening where nobody can reach it. Each needs a different tool, and guessing will waste your morning.
+Each ticket has a different cause, so each needs a different tool. Do not guess: test one idea with one command, then the next.
 
 > **Your mission**
 > - Reproduce each ticket and read the exact error
