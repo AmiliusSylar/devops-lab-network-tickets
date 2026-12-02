@@ -2,7 +2,7 @@
 
 | | |
 |-|-|
-| **Time** | 90 min |
+| **Time** | 75 min |
 | **Cost** | free |
 | **You need** | Your Ubuntu environment (WSL or OrbStack machine) with sudo and Python 3 |
 
@@ -28,7 +28,7 @@
 
 ## 🎬 The situation
 
-<p align="center"><img src="assets/gifs/situation.gif?v=fa93dec1" width="300" alt="One probe per ticket stops at a different layer: DNS, port, proxy timeout, or a service bound only to localhost"></p>
+<p align="center"><img src="assets/gifs/situation.gif?v=acfa2ad7" width="300" alt="One probe per ticket stops at a different layer: DNS, port, proxy timeout, or a service bound only to localhost"></p>
 
 It is exam week, and the campus cafe runs on Clippy links. At 09:40, four people report problems in the support chat:
 
@@ -48,7 +48,7 @@ Each ticket has a different cause, so each needs a different tool. Do not guess:
 > - Use the **right tool for each layer** (DNS, port, process, HTTP) to find the real cause
 > - Fix the cause, not the symptom, and write it down like a professional
 
-**Time:** 90 min | **Cost:** free | **You need:** your Ubuntu environment with `sudo` and Python 3. The lab starts a few small local services, `sudo ./teardown.sh` removes them.
+**Time:** 75 min | **Cost:** free | **You need:** your Ubuntu environment with `sudo` and Python 3. The lab starts a few small local services, `sudo ./teardown.sh` removes them.
 
 > [!NOTE]
 > **New to networking?** You do not need to know the answers. This lab is about the **method**: look at the symptom, guess, test the guess with one command, conclude. Every ticket below gives you the first command and what it shows. Hints are hidden behind "Show a hint"; open them only when you are stuck.
