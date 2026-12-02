@@ -138,6 +138,13 @@ LISTEN 0  5    0.0.0.0:8080   0.0.0.0:*  users:(("python3",pid=8119,fd=3))
 
 The fourth column is the **local address**: `0.0.0.0` means "on every network interface", `127.0.0.1` means "only from this machine". Which backend is different? Remember it.
 
+<details>
+<summary>Show the answer</summary>
+
+Port `9104`: it listens on `127.0.0.1` (only this machine), while the others listen on `0.0.0.0`. It is the admin backend, and it matters for ticket 4. (`ss -ltn` without the `p` shows the same table without the process names; the `p` only adds them, and needs `sudo`.)
+
+</details>
+
 4. Read the gateway's own story: `cat /tmp/clippy-lab/gateway.log`. One line per request: time, status, host, and where it went.
 
 > **Think** A browser sends `Host: orders.clippy.test` and so does `curl`. What would happen if two websites shared one IP address and one port, and the server did not look at the Host header?
@@ -180,7 +187,7 @@ When it is fixed, `curl http://shop.clippy.test:8080` answers `shop: hello from 
 curl http://blog.clippy.test:8080
 ```
 
-It answers `gateway: could not reach upstream 127.0.0.1:9112 ([Errno 111] Connection refused)`. "Connection refused" means: nothing is listening on that port. Read the exact port in the message. Then ask the machine what is actually listening (`sudo ss -ltnp`, from Part 1) and compare.
+It answers `gateway: could not reach upstream 127.0.0.1:9112 ([Errno 111] Connection refused)`. "Connection refused" means: nothing is listening on that port. Read the exact port in the message. Then ask the machine what is actually listening (`sudo ss -ltnp`, from Part 1) and compare. The gateway gets its port from the `upstream = IP:PORT` line in the blog block of `/etc/clippy-lab/routes.conf`, so that is the file to fix.
 
 <details>
 <summary>Show a hint</summary>
@@ -198,16 +205,24 @@ time curl -s -o /dev/null -w '%{http_code}\n' http://reports.clippy.test:8080
 time curl -s http://127.0.0.1:9103
 ```
 
-You should see `504` after about `0m2` seconds the first time, and the page after about `0m4` seconds the second time. What does the difference tell you about who is at fault, the backend or the gateway?
+You should see `504` after about `0m2` seconds the first time, and the page after about `0m4` seconds the second time. So the backend is not broken: it is just slow (4 seconds), and the gateway gives up after 2.
+
+Now look at the reports block of the config:
+
+```bash
+grep -A3 'reports.clippy.test' /etc/clippy-lab/routes.conf
+```
+
+The line `timeout = 2` is the gateway's patience: how many **seconds** it waits for the backend before answering `504`. It is a normal setting and you are allowed to change it: open the file with `sudo nano /etc/clippy-lab/routes.conf` and choose a value that is long enough for the backend (the `time` test told you how long that is) with some margin.
 
 <details>
 <summary>Show a hint</summary>
 
-Look at the `[reports.clippy.test]` block in `routes.conf`: how long does the gateway wait? How long does the backend need?
+Change `timeout = 2` to a bigger number, for example `timeout = 8` (a little more than the 4 seconds the backend needs, not 600). Save, then run the first `time curl` again: you should get `200` after about 4 seconds.
 
 </details>
 
-Fix it in a way you could defend in a post-mortem, and write down in `tickets.md` what the *better* long-term fix would be.
+Raising the timeout is the **quick** fix: the report still takes 4 seconds. In `tickets.md`, write what the **better long-term fix** would be (hint: where does the time go, and could it be made faster, cached or moved out of the request?). A one-sentence idea is enough.
 
 ### Ticket 4 - Tomas: "admin unreachable, works on my machine"
 
@@ -216,6 +231,13 @@ curl http://admin.clippy.test:8080
 ```
 
 It answers `could not reach upstream 127.0.0.2:9104 ... Connection refused`. It looks like ticket 2. It is not: the port is right. Run `sudo ss -ltn` and read the **local address** column of port 9104 very carefully. Then read the route to admin in `routes.conf`. Compare the two addresses character by character.
+
+<details>
+<summary>Show a hint</summary>
+
+The backend listens on `127.0.0.1:9104`, but the route sends the gateway to `127.0.0.2:9104`: a different address, so nobody answers. Open `sudo nano /etc/clippy-lab/routes.conf`, go to the `[admin.clippy.test]` block and change the `upstream` line so that it matches the address the backend really listens on.
+
+</details>
 
 > **Break it** Do **not** fix this one by making the backend listen on `0.0.0.0`: `verify.sh` penalises that. Explain in your ticket why binding an admin interface to the whole network is a bad habit, and fix the route instead.
 
@@ -239,6 +261,20 @@ sudo ./verify.sh
 Each line starts with `PASS` or `FAIL` and names the ticket it checks, for example `FAIL  Ticket: blog answers`. Keep going until it ends with **ALL CHECKS PASSED (10/10)**.
 
 Then make sure `tickets.md` is a document the next person on call could use: for each ticket the symptom, the command that found the cause with a one-line interpretation, the cause, and the fix. That is your reply to the channel. (The checker wants at least 200 words in it, so the empty template is not enough.)
+
+Here is what one good entry looks like (it is about a different, made-up problem, so you cannot copy it):
+
+```text
+## printer.clippy.test
+- Symptom: the page says 502 bad gateway.
+- My hypothesis: the printer backend crashed, so nothing listens on its port.
+- Command that proved it, and what it showed: `sudo ss -ltnp | grep 9120` printed nothing, while
+  routes.conf sends printer traffic to 9120. So the port is empty. The gateway log shows "Connection refused".
+- Cause: the printer service was stopped; the route itself is correct.
+- Fix: started the service again; curl now answers 200. Next time: add a restart-on-failure rule.
+```
+
+Keep each answer short and concrete: a command, what it showed, and your conclusion.
 
 <!-- teardown:start (generated by labs.py, do not edit) -->
 ## Tear down (mandatory)
